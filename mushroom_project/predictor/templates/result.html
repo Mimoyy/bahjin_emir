@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+.result-card {
+    border-radius: 20px;
+    padding: 44px 32px;
+    text-align: center;
+    margin-bottom: 22px;
+    position: relative;
+    overflow: hidden;
+}
+
+.result-card.edible {
+    background: linear-gradient(135deg, rgba(92,184,92,0.15), rgba(45,74,45,0.3));
+    border: 1px solid rgba(92,184,92,0.3);
+}
+
+.result-card.poisonous {
+    background: linear-gradient(135deg, rgba(224,82,82,0.15), rgba(90,20,20,0.3));
+    border: 1px solid rgba(224,82,82,0.3);
+}
+
+.result-icon { font-size: 4.5rem; margin-bottom: 14px; }
+
+.result-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+}
+
+.result-tag.edible    { background: rgba(92,184,92,0.2);  color: var(--green-bright); }
+.result-tag.poisonous { background: rgba(224,82,82,0.2); color: var(--red-light); }
+
+.result-value {
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.result-value.edible    { color: var(--green-bright); }
+.result-value.poisonous { color: var(--red-light); }
+
+.result-sub { color: var(--text-muted); font-size: 0.9rem; }
+
+.inputs-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin-bottom: 22px;
+}
+
+.inputs-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.8px;
+    color: var(--green-acc);
+    margin-bottom: 18px;
+}
+
+.inputs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.input-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background: rgba(0,0,0,0.15);
+    border-radius: 9px;
+}
+
+.input-key   { color: var(--text-muted); font-size: 0.82rem; }
+.input-value { color: var(--text-main);  font-size: 0.88rem; font-weight: 600; }
+
+.actions { display: flex; gap: 12px; }
+
+.btn {
+    flex: 1;
+    padding: 14px;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    transition: opacity 0.2s;
+    cursor: pointer;
+    border: none;
+    display: block;
+}
+
+.btn-green {
+    background: linear-gradient(135deg, #4a9e4a, #2d6b2d);
+    color: white;
+}
+
+.btn-outline {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.15);
+    color: var(--text-muted);
+}
+
+.btn:hover { opacity: 0.82; }
+{% endblock %}
+
+{% block content %}
+
+<div class="result-card {% if poisonous %}poisonous{% else %}edible{% endif %}">
+    <div class="result-icon">{% if poisonous %}☠️{% else %}✅{% endif %}</div>
+    <div class="result-tag {% if poisonous %}poisonous{% else %}edible{% endif %}">
+        ML Prediction
+    </div>
+    <div class="result-value {% if poisonous %}poisonous{% else %}edible{% endif %}">
+        {{ result }}
+    </div>
+    <div class="result-sub">
+        {% if poisonous %}
+            Do NOT eat this mushroom. It shows characteristics of poisonous species.
+        {% else %}
+            This mushroom shows characteristics of edible species.
+        {% endif %}
+    </div>
+</div>
+
+<div class="inputs-card">
+    <div class="inputs-title">Features You Entered</div>
+    <div class="inputs-grid">
+        {% for key, value in inputs.items %}
+        <div class="input-row">
+            <span class="input-key">{{ key }}</span>
+            <span class="input-value">{{ value }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="actions">
+    <a href="/" class="btn btn-green">🔁 Classify Another</a>
+    <a href="/history/" class="btn btn-outline">📋 View History</a>
+</div>
+
+{% endblock %}

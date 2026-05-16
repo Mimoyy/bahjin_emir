@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+.page-header { margin-bottom: 28px; }
+.page-header h1 { font-size: 1.6rem; font-weight: 700; color: var(--green-bright); margin-bottom: 6px; }
+.page-header p  { color: var(--text-muted); font-size: 0.9rem; }
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--green-acc);
+    text-decoration: none;
+    font-size: 0.88rem;
+    margin-bottom: 22px;
+    font-weight: 500;
+    transition: opacity 0.2s;
+}
+.back-link:hover { opacity: 0.75; }
+
+.table-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    overflow: hidden;
+    backdrop-filter: blur(8px);
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+
+thead tr { background: rgba(92,184,92,0.08); }
+
+thead th {
+    padding: 14px 16px;
+    text-align: left;
+    color: var(--green-acc);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    border-bottom: 1px solid var(--card-border);
+}
+
+tbody tr {
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.15s;
+}
+tbody tr:hover { background: rgba(255,255,255,0.03); }
+tbody tr:last-child { border-bottom: none; }
+
+tbody td {
+    padding: 12px 16px;
+    color: #c0d0c0;
+    vertical-align: middle;
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.badge-edible    { background: rgba(92,184,92,0.15);  color: var(--green-bright); }
+.badge-poisonous { background: rgba(224,82,82,0.15); color: var(--red-light); }
+
+.empty-msg {
+    text-align: center;
+    padding: 64px 20px;
+    color: var(--text-muted);
+}
+
+.empty-msg .emoji { font-size: 2.5rem; margin-bottom: 12px; }
+.empty-msg a { color: var(--green-acc); text-decoration: none; }
+{% endblock %}
+
+{% block content %}
+
+<a href="/" class="back-link">← Back to Classifier</a>
+
+<div class="page-header">
+    <h1>📋 Prediction History</h1>
+    <p>Last 50 mushroom classifications — saved to MySQL database</p>
+</div>
+
+<div class="table-card">
+    {% if predictions %}
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Odor</th>
+                <th>Cap Color</th>
+                <th>Gill Color</th>
+                <th>Spore Color</th>
+                <th>Bruises</th>
+                <th>Result</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in predictions %}
+            <tr>
+                <td style="color:var(--text-muted); font-family:'DM Mono',monospace;">{{ p.id }}</td>
+                <td>{{ p.odor }}</td>
+                <td>{{ p.cap_color }}</td>
+                <td>{{ p.gill_color }}</td>
+                <td>{{ p.spore_print_color }}</td>
+                <td>{% if p.bruises == 't' %}Yes{% else %}No{% endif %}</td>
+                <td>
+                    {% if p.result == 'Edible' %}
+                        <span class="badge badge-edible">✅ Edible</span>
+                    {% else %}
+                        <span class="badge badge-poisonous">☠️ Poisonous</span>
+                    {% endif %}
+                </td>
+                <td style="color:var(--text-muted); font-size:0.8rem;">{{ p.created_at|date:"M d, H:i" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-msg">
+        <div class="emoji">🍄</div>
+        <p>No predictions yet.<br><a href="/">Classify your first mushroom!</a></p>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

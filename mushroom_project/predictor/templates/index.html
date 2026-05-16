@@ -1,0 +1,255 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+.hero {
+    text-align: center;
+    margin-bottom: 36px;
+}
+
+.hero h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--green-bright);
+    margin-bottom: 8px;
+}
+
+.hero p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+
+.warning-banner {
+    background: rgba(224,82,82,0.1);
+    border: 1px solid rgba(224,82,82,0.25);
+    border-left: 4px solid var(--red-acc);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 28px;
+    font-size: 0.88rem;
+    color: var(--red-light);
+    line-height: 1.5;
+}
+
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 32px;
+    backdrop-filter: blur(8px);
+}
+
+.section-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.8px;
+    color: var(--green-acc);
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(92,184,92,0.2);
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.form-group label {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #b8cbb8;
+}
+
+.form-group select {
+    background: rgba(0,0,0,0.25);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 11px 14px;
+    color: var(--text-main);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.93rem;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238fa88f' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+}
+
+.form-group select option {
+    background: #1a2e1a;
+    color: var(--text-main);
+}
+
+.form-group select:focus {
+    border-color: var(--green-acc);
+    background-color: rgba(92,184,92,0.08);
+}
+
+.hint {
+    font-size: 0.73rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+}
+
+hr.divider {
+    border: none;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    margin: 4px 0 24px;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, #4a9e4a, #2d6b2d);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: opacity 0.2s, transform 0.15s;
+}
+
+.submit-btn:hover  { opacity: 0.88; transform: translateY(-1px); }
+.submit-btn:active { transform: translateY(0); }
+
+.error-box {
+    background: rgba(224,82,82,0.12);
+    border: 1px solid rgba(224,82,82,0.3);
+    border-radius: 10px;
+    padding: 13px 18px;
+    color: var(--red-light);
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+}
+{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>🍄 Mushroom Safety Classifier</h1>
+    <p>Describe the mushroom's physical features below and the model will predict whether it is <strong>edible</strong> or <strong>poisonous</strong>.</p>
+</div>
+
+<div class="warning-banner">
+    ⚠️ <strong>Disclaimer:</strong> This tool is for educational purposes only (CC105 Final Project).
+    Never rely on any app to decide if a wild mushroom is safe to eat. Always consult an expert.
+</div>
+
+{% if error %}
+<div class="error-box">⚠️ Error: {{ error }}</div>
+{% endif %}
+
+<div class="card">
+    <form method="POST" action="/predict/">
+        {% csrf_token %}
+
+        <div class="section-label">Smell &amp; Appearance</div>
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Odor</label>
+                <select name="odor" required>
+                    {% for val, label in odor_choices %}
+                    <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <span class="hint">🌿 Most important feature — smell the mushroom carefully</span>
+            </div>
+
+            <div class="form-group">
+                <label>Bruises?</label>
+                <select name="bruises" required>
+                    {% for val, label in bruises_choices %}
+                    <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <span class="hint">Does the flesh discolor when cut or pressed?</span>
+            </div>
+
+            <div class="form-group">
+                <label>Cap Color</label>
+                <select name="cap_color" required>
+                    {% for val, label in cap_color_choices %}
+                    <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Gill Color</label>
+                <select name="gill_color" required>
+                    {% for val, label in gill_color_choices %}
+                    <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <span class="hint">The fins under the cap</span>
+            </div>
+
+        </div>
+
+        <hr class="divider">
+        <div class="section-label">Stalk &amp; Ring Details</div>
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Stalk Surface Above Ring</label>
+                <select name="stalk_surface_above_ring" required>
+                    {% for val, label in stalk_surface_choices %}
+                    <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <span class="hint">Texture of the stem above the ring</span>
+            </div>
+
+            <div class="form-group">
+                <label>Stalk Root</label>
+                <select name="stalk_root" required>
+                    {% for val, label in stalk_root_choices %}
+                    <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <span class="hint">Shape of the base where it meets the ground</span>
+            </div>
+
+            <div class="form-group">
+                <label>Ring Type</label>
+                <select name="ring_type" required>
+                    {% for val, label in ring_type_choices %}
+                    <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <span class="hint">The skirt-like structure on the stalk</span>
+            </div>
+
+            <div class="form-group">
+                <label>Spore Print Color</label>
+                <select name="spore_print_color" required>
+                    {% for val, label in spore_color_choices %}
+                    <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <span class="hint">Press cap on paper overnight to get a spore print</span>
+            </div>
+
+        </div>
+
+        <button type="submit" class="submit-btn">🔍 Classify Mushroom</button>
+    </form>
+</div>
+{% endblock %}
